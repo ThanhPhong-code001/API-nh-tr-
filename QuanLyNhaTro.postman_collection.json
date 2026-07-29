@@ -1,0 +1,864 @@
+{
+  "info": {
+    "_postman_id": "quanlynhatro-sprint1-sprint2-2026",
+    "name": "Quản Lý Nhà Trọ - Sprint 1 & Sprint 2",
+    "description": "Collection API đầy đủ Sprint 1 (Auth, Phòng, Hồ sơ, Yêu cầu thuê) & Sprint 2 (Hóa đơn tự động, Quản lý thanh toán, Cấu hình giá, Tìm kiếm nâng cao). Database: quanlynhatro1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000", "type": "string" },
+    { "key": "token_chu_tro", "value": "", "type": "string" },
+    { "key": "token_nguoi_thue", "value": "", "type": "string" },
+    { "key": "id_yeucau", "value": "1", "type": "string" },
+    { "key": "id_hoa_don", "value": "1", "type": "string" },
+    { "key": "id_phong", "value": "1", "type": "string" },
+    { "key": "id_ho_so", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth - Xác thực",
+      "item": [
+        {
+          "name": "Đăng ký - Chủ trọ",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"so_dien_thoai\": \"0901111111\",\n  \"mat_khau\": \"123456\",\n  \"ho_ten\": \"Nguyen Van Chu Tro\",\n  \"vai_tro\": \"CHU_TRO\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Đăng ký tài khoản Chủ trọ mới.\n\nVai trò hợp lệ: CHU_TRO | NGUOI_THUE\nSĐT phải đúng định dạng Việt Nam (10 số)\nMật khẩu tối thiểu 6 ký tự"
+          }
+        },
+        {
+          "name": "Đăng ký - Người thuê",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"so_dien_thoai\": \"0902222222\",\n  \"mat_khau\": \"123456\",\n  \"ho_ten\": \"Tran Thi Nguoi Thue\",\n  \"vai_tro\": \"NGUOI_THUE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Đăng ký tài khoản Người thuê phòng mới."
+          }
+        },
+        {
+          "name": "Đăng nhập - Chủ trọ ⚡ (auto-save token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.token) {",
+                  "    pm.collectionVariables.set('token_chu_tro', json.data.token);",
+                  "    console.log('✅ Token Chủ trọ đã lưu tự động vào {{token_chu_tro}}');",
+                  "} else {",
+                  "    console.log('❌ Đăng nhập thất bại:', json.message);",
+                  "}",
+                  "pm.test('Đăng nhập thành công', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(json.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"so_dien_thoai\": \"0901111111\",\n  \"mat_khau\": \"123456\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Đăng nhập Chủ trọ → Token tự động lưu vào biến {{token_chu_tro}}"
+          }
+        },
+        {
+          "name": "Đăng nhập - Người thuê ⚡ (auto-save token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.token) {",
+                  "    pm.collectionVariables.set('token_nguoi_thue', json.data.token);",
+                  "    console.log('✅ Token Người thuê đã lưu tự động vào {{token_nguoi_thue}}');",
+                  "} else {",
+                  "    console.log('❌ Đăng nhập thất bại:', json.message);",
+                  "}",
+                  "pm.test('Đăng nhập thành công', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(json.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"so_dien_thoai\": \"0902222222\",\n  \"mat_khau\": \"123456\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Đăng nhập Người thuê → Token tự động lưu vào biến {{token_nguoi_thue}}"
+          }
+        },
+        {
+          "name": "Lấy thông tin bản thân (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Lấy thông tin tài khoản đang đăng nhập (dùng được với cả hai loại token)"
+          }
+        },
+        {
+          "name": "Cập nhật họ tên",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Tran Thi Nguoi Thue (Updated)\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "profile"]
+            },
+            "description": "Cập nhật họ tên tài khoản hiện tại"
+          }
+        },
+        {
+          "name": "Đăng xuất",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Đăng xuất (JWT stateless - phía client xóa token)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏠 Rooms - Phòng trọ",
+      "item": [
+        {
+          "name": "Lấy tất cả phòng",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/rooms",
+              "host": ["{{base_url}}"],
+              "path": ["api", "rooms"]
+            },
+            "description": "Lấy danh sách tất cả phòng (TRONG, DANG_THUE, BAO_TRI)"
+          }
+        },
+        {
+          "name": "Lấy phòng còn trống",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/rooms/available",
+              "host": ["{{base_url}}"],
+              "path": ["api", "rooms", "available"]
+            },
+            "description": "Lấy danh sách phòng có trang_thai = TRONG, sắp xếp theo giá tăng dần"
+          }
+        },
+        {
+          "name": "Tìm kiếm phòng (cơ bản)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/rooms/search?q=đơn",
+              "host": ["{{base_url}}"],
+              "path": ["api", "rooms", "search"],
+              "query": [{ "key": "q", "value": "đơn", "description": "Tìm theo số phòng hoặc loại phòng" }]
+            },
+            "description": "Tìm kiếm phòng theo số phòng hoặc loại phòng"
+          }
+        },
+        {
+          "name": "Lấy chi tiết phòng theo ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data) {",
+                  "    pm.collectionVariables.set('id_phong', json.data.id_phong);",
+                  "    console.log('✅ ID phòng đã lưu:', json.data.id_phong);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/rooms/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "rooms", "1"]
+            },
+            "description": "Lấy thông tin chi tiết phòng có id_phong = 1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Requests - Yêu cầu thuê phòng",
+      "item": [
+        {
+          "name": "Gửi yêu cầu thuê phòng (Người thuê) ⚡",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.id_yeucau) {",
+                  "    pm.collectionVariables.set('id_yeucau', json.data.id_yeucau);",
+                  "    console.log('✅ ID yêu cầu đã lưu:', json.data.id_yeucau);",
+                  "}",
+                  "pm.test('Gửi yêu cầu thành công', () => {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(json.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_phong\": 1,\n  \"ho_ten\": \"Tran Thi Nguoi Thue\",\n  \"so_dien_thoai\": \"0902222222\",\n  \"so_cccd\": \"012345678901\",\n  \"nghe_nghiep\": \"Sinh viên\",\n  \"so_nguoi_o\": 1,\n  \"ghi_chu\": \"Tôi muốn thuê từ tháng 8\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/requests",
+              "host": ["{{base_url}}"],
+              "path": ["api", "requests"]
+            },
+            "description": "Người thuê gửi yêu cầu đăng ký thuê phòng.\n\nYêu cầu: NGUOI_THUE token\nPhòng phải ở trạng thái TRONG\nMỗi người chỉ được 1 yêu cầu đang chờ cho mỗi phòng\n\n→ ID yêu cầu tự lưu vào {{id_yeucau}}"
+          }
+        },
+        {
+          "name": "Xem lịch sử yêu cầu của mình (Người thuê)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/requests/my",
+              "host": ["{{base_url}}"],
+              "path": ["api", "requests", "my"]
+            },
+            "description": "Người thuê xem lịch sử các yêu cầu đã gửi"
+          }
+        },
+        {
+          "name": "Xem chi tiết yêu cầu",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/requests/{{id_yeucau}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "requests", "{{id_yeucau}}"]
+            },
+            "description": "Xem chi tiết yêu cầu theo ID\nChủ trọ xem mọi yêu cầu, Người thuê chỉ xem của mình"
+          }
+        },
+        {
+          "name": "Xem tất cả yêu cầu (Chủ trọ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/requests",
+              "host": ["{{base_url}}"],
+              "path": ["api", "requests"]
+            },
+            "description": "Chủ trọ xem toàn bộ danh sách yêu cầu thuê phòng, sắp xếp theo thời gian mới nhất"
+          }
+        },
+        {
+          "name": "Tra cứu yêu cầu theo SĐT (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/requests/lookup?phone=0902222222",
+              "host": ["{{base_url}}"],
+              "path": ["api", "requests", "lookup"],
+              "query": [{ "key": "phone", "value": "0902222222", "description": "Số điện thoại người thuê" }]
+            },
+            "description": "Tra cứu trạng thái yêu cầu theo số điện thoại (Không cần đăng nhập)"
+          }
+        },
+        {
+          "name": "✅ Chấp nhận yêu cầu (Chủ trọ)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trang_thai\": \"CHAP_NHAN\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/requests/{{id_yeucau}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "requests", "{{id_yeucau}}", "status"]
+            },
+            "description": "Chủ trọ CHẤP NHẬN yêu cầu thuê phòng.\n\nSau khi chấp nhận:\n- Phòng tự động chuyển sang DANG_THUE\n- Mật khẩu người thuê đổi thành [SoPhong]-[SoDienThoai]"
+          }
+        },
+        {
+          "name": "❌ Từ chối yêu cầu (Chủ trọ)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trang_thai\": \"TU_CHOI\",\n  \"ly_do_tu_choi\": \"Phòng chỉ cho thuê 1 người, không phù hợp yêu cầu.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/requests/{{id_yeucau}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "requests", "{{id_yeucau}}", "status"]
+            },
+            "description": "Chủ trọ TỪ CHỐI yêu cầu (bắt buộc phải có ly_do_tu_choi)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 Profiles - Hồ sơ người thuê",
+      "item": [
+        {
+          "name": "Xem tất cả hồ sơ (Chủ trọ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/profiles",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profiles"]
+            },
+            "description": "Chủ trọ xem toàn bộ hồ sơ người thuê"
+          }
+        },
+        {
+          "name": "Xem hồ sơ của mình (Người thuê)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/profiles/my",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profiles", "my"]
+            },
+            "description": "Người thuê xem hồ sơ của chính mình"
+          }
+        },
+        {
+          "name": "Xem chi tiết hồ sơ theo ID (Chủ trọ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/profiles/{{id_ho_so}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profiles", "{{id_ho_so}}"]
+            },
+            "description": "Xem chi tiết hồ sơ theo id_ho_so"
+          }
+        },
+        {
+          "name": "Tạo hồ sơ mới (Chủ trọ) ⚡",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.id_ho_so) {",
+                  "    pm.collectionVariables.set('id_ho_so', json.data.id_ho_so);",
+                  "    console.log('✅ ID hồ sơ đã lưu:', json.data.id_ho_so);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_nguoi_dung\": 2,\n  \"so_dien_thoai\": \"0902222222\",\n  \"ho_ten\": \"Tran Thi Nguoi Thue\",\n  \"ngay_sinh\": \"1999-05-15\",\n  \"gioi_tinh\": \"NU\",\n  \"so_cccd\": \"012345678901\",\n  \"noi_thuong_tru\": \"123 Đường ABC, Quận 1, TP.HCM\",\n  \"noi_o_hien_tai\": \"456 Đường XYZ, Quận 3, TP.HCM\",\n  \"nghe_nghiep\": \"Kỹ sư phần mềm\",\n  \"ngay_bat_dau_hop_dong\": \"2026-08-01\",\n  \"ngay_ket_thuc_hop_dong\": \"2027-07-31\",\n  \"tien_coc\": 5000000,\n  \"trang_thai\": \"DANG_O\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profiles",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profiles"]
+            },
+            "description": "Chủ trọ tạo hồ sơ cho người thuê.\n\nBắt buộc: id_nguoi_dung, so_dien_thoai, ho_ten, ngay_sinh, gioi_tinh, so_cccd\ngioi_tinh: NAM | NU | KHAC\ntrang_thai: DANG_O | DA_ROI_DI\n\n→ ID hồ sơ tự lưu vào {{id_ho_so}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Price Config - Cấu hình giá (Sprint 2)",
+      "item": [
+        {
+          "name": "Xem tất cả cấu hình giá",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/price-config",
+              "host": ["{{base_url}}"],
+              "path": ["api", "price-config"]
+            },
+            "description": "Xem tất cả cấu hình giá hiện tại:\n- gia_dien: Giá điện (đ/kWh)\n- gia_nuoc: Giá nước (đ/m³)\n- gia_phong: Giá phòng mặc định (đ/tháng)"
+          }
+        },
+        {
+          "name": "Cập nhật giá điện",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gia_tri\": 4500\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/price-config/gia_dien",
+              "host": ["{{base_url}}"],
+              "path": ["api", "price-config", "gia_dien"]
+            },
+            "description": "Cập nhật giá điện. ten_thong_so truyền qua URL param.\n\nVí dụ: gia_dien, gia_nuoc, gia_phong"
+          }
+        },
+        {
+          "name": "Cập nhật giá nước",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gia_tri\": 6000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/price-config/gia_nuoc",
+              "host": ["{{base_url}}"],
+              "path": ["api", "price-config", "gia_nuoc"]
+            },
+            "description": "Cập nhật giá nước (đ/m³)"
+          }
+        },
+        {
+          "name": "Thêm/Ghi đè cấu hình giá",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_thong_so\": \"phi_dich_vu\",\n  \"gia_tri\": 50000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/price-config",
+              "host": ["{{base_url}}"],
+              "path": ["api", "price-config"]
+            },
+            "description": "Thêm cấu hình giá mới hoặc ghi đè nếu đã tồn tại (UPSERT).\n\nVí dụ: phi_dich_vu, phi_internet, phi_xe..."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧾 Invoices - Hóa đơn (Sprint 2)",
+      "item": [
+        {
+          "name": "Tạo hóa đơn tự động (Chủ trọ) ⚡",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.id_hoa_don) {",
+                  "    pm.collectionVariables.set('id_hoa_don', json.data.id_hoa_don);",
+                  "    console.log('✅ ID hóa đơn đã lưu:', json.data.id_hoa_don);",
+                  "    console.log('💰 Chi tiết tính toán:', JSON.stringify(json.data.chi_tiet_tinh_toan, null, 2));",
+                  "}",
+                  "pm.test('Tạo hóa đơn thành công', () => {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(json.success).to.be.true;",
+                  "    pm.expect(json.data.chi_tiet_tinh_toan).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_phong\": 3,\n  \"thang_nam\": \"2026-07-01\",\n  \"chi_so_dien_cu\": 100,\n  \"chi_so_dien_moi\": 145,\n  \"chi_so_nuoc_cu\": 20,\n  \"chi_so_nuoc_moi\": 24,\n  \"han_thanh_toan\": \"2026-07-31\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/invoices/auto-generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invoices", "auto-generate"]
+            },
+            "description": "Chủ trọ tạo hóa đơn tự động tính tiền theo tháng.\n\n📐 Công thức tính:\nTổng = Tiền phòng + (Điện tiêu thụ × gia_dien) + (Nước tiêu thụ × gia_nuoc)\n\nVí dụ:\n- Tiền phòng: 4,500,000đ\n- Điện: (145-100) × 4,000 = 180,000đ\n- Nước: (24-20) × 5,000 = 20,000đ\n- Tổng: 4,700,000đ\n\n→ ID hóa đơn tự lưu vào {{id_hoa_don}}"
+          }
+        },
+        {
+          "name": "Xem tất cả hóa đơn (Chủ trọ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/invoices",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invoices"]
+            },
+            "description": "Chủ trọ xem tất cả hóa đơn của tất cả phòng"
+          }
+        },
+        {
+          "name": "Xem hóa đơn của mình (Người thuê)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/invoices/my",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invoices", "my"]
+            },
+            "description": "Người thuê xem hóa đơn của phòng mình đang thuê (qua yêu cầu đã được CHAP_NHAN)"
+          }
+        },
+        {
+          "name": "Xem hóa đơn theo phòng (Chủ trọ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/invoices/room/{{id_phong}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invoices", "room", "{{id_phong}}"]
+            },
+            "description": "Xem toàn bộ lịch sử hóa đơn của một phòng cụ thể"
+          }
+        },
+        {
+          "name": "Xem chi tiết hóa đơn theo ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/invoices/{{id_hoa_don}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invoices", "{{id_hoa_don}}"]
+            },
+            "description": "Xem chi tiết một hóa đơn theo ID"
+          }
+        },
+        {
+          "name": "Tìm kiếm hóa đơn nâng cao (Chủ trọ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/invoices/search?thang_nam=2026-07&trang_thai=DA_TAO",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invoices", "search"],
+              "query": [
+                { "key": "thang_nam", "value": "2026-07", "description": "Tháng/năm (YYYY-MM)" },
+                { "key": "trang_thai", "value": "DA_TAO", "description": "DA_TAO | CHO_DUYET | DA_THANH_TOAN" },
+                { "key": "id_phong", "value": null, "description": "ID phòng", "disabled": true },
+                { "key": "so_phong", "value": null, "description": "Số phòng (LIKE)", "disabled": true },
+                { "key": "tu_ngay", "value": null, "description": "Từ ngày (YYYY-MM-DD)", "disabled": true },
+                { "key": "den_ngay", "value": null, "description": "Đến ngày (YYYY-MM-DD)", "disabled": true }
+              ]
+            },
+            "description": "Tìm kiếm hóa đơn theo nhiều tiêu chí kết hợp.\n\nQuery params:\n- thang_nam: YYYY-MM\n- trang_thai: DA_TAO | CHO_DUYET | DA_THANH_TOAN\n- id_phong: ID phòng\n- so_phong: Số phòng (tìm LIKE)\n- tu_ngay / den_ngay: Khoảng thời gian (YYYY-MM-DD)"
+          }
+        },
+        {
+          "name": "📤 Nộp biên lai thanh toán (Người thuê)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anh_bien_lai\": \"https://example.com/bien-lai/bien_lai_thang7_2026.jpg\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/invoices/{{id_hoa_don}}/submit-payment",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invoices", "{{id_hoa_don}}", "submit-payment"]
+            },
+            "description": "Người thuê nộp ảnh biên lai thanh toán.\n\nSau khi nộp, trạng thái hóa đơn chuyển: DA_TAO → CHO_DUYET\n\nanh_bien_lai: URL ảnh biên lai đã upload"
+          }
+        },
+        {
+          "name": "✅ Xác nhận thanh toán (Chủ trọ)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trang_thai\": \"DA_THANH_TOAN\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/invoices/{{id_hoa_don}}/approve-payment",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invoices", "{{id_hoa_don}}", "approve-payment"]
+            },
+            "description": "Chủ trọ XÁC NHẬN biên lai hợp lệ → Hóa đơn chuyển sang DA_THANH_TOAN\n\ntrang_thai:\n- DA_THANH_TOAN: Xác nhận đã thanh toán\n- DA_TAO: Từ chối biên lai, yêu cầu nộp lại"
+          }
+        },
+        {
+          "name": "❌ Từ chối biên lai (Chủ trọ)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trang_thai\": \"DA_TAO\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/invoices/{{id_hoa_don}}/approve-payment",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invoices", "{{id_hoa_don}}", "approve-payment"]
+            },
+            "description": "Chủ trọ TỪ CHỐI biên lai (ảnh không hợp lệ, nhòe...) → Hóa đơn quay lại DA_TAO, người thuê phải nộp lại"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔍 Search - Tìm kiếm nâng cao (Sprint 2)",
+      "item": [
+        {
+          "name": "Tìm kiếm tổng hợp (Chủ trọ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/search?q=P101",
+              "host": ["{{base_url}}"],
+              "path": ["api", "search"],
+              "query": [{ "key": "q", "value": "P101", "description": "Từ khóa tìm kiếm" }]
+            },
+            "description": "Tìm kiếm tổng hợp trên cả 3 loại dữ liệu cùng lúc:\n1. Phòng (theo số phòng, loại phòng, mô tả)\n2. Hồ sơ người thuê (theo tên, SĐT, CCCD)\n3. Yêu cầu thuê phòng (theo tên, SĐT, CCCD)\n\nMỗi loại trả về tối đa 10 kết quả"
+          }
+        },
+        {
+          "name": "Tìm kiếm phòng nâng cao",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/search/rooms?trang_thai=TRONG&gia_min=2000000&gia_max=4000000",
+              "host": ["{{base_url}}"],
+              "path": ["api", "search", "rooms"],
+              "query": [
+                { "key": "q", "value": null, "description": "Từ khóa (số phòng/loại phòng/mô tả)", "disabled": true },
+                { "key": "trang_thai", "value": "TRONG", "description": "TRONG | DANG_THUE | BAO_TRI" },
+                { "key": "loai_phong", "value": null, "description": "Loại phòng (LIKE)", "disabled": true },
+                { "key": "gia_min", "value": "2000000", "description": "Giá thuê tối thiểu" },
+                { "key": "gia_max", "value": "4000000", "description": "Giá thuê tối đa" },
+                { "key": "dien_tich_min", "value": null, "description": "Diện tích tối thiểu (m²)", "disabled": true },
+                { "key": "dien_tich_max", "value": null, "description": "Diện tích tối đa (m²)", "disabled": true }
+              ]
+            },
+            "description": "Tìm kiếm phòng với nhiều bộ lọc:\n- q: Từ khóa (số phòng, loại phòng, mô tả)\n- trang_thai: TRONG | DANG_THUE | BAO_TRI\n- loai_phong: Loại phòng\n- gia_min / gia_max: Khoảng giá thuê\n- dien_tich_min / dien_tich_max: Khoảng diện tích"
+          }
+        },
+        {
+          "name": "Tìm kiếm người thuê nâng cao (Chủ trọ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/search/tenants?trang_thai_ho_so=DANG_O",
+              "host": ["{{base_url}}"],
+              "path": ["api", "search", "tenants"],
+              "query": [
+                { "key": "q", "value": null, "description": "Từ khóa (tên/SĐT/CCCD)", "disabled": true },
+                { "key": "trang_thai_ho_so", "value": "DANG_O", "description": "DANG_O | DA_ROI_DI" },
+                { "key": "nghe_nghiep", "value": null, "description": "Nghề nghiệp (LIKE)", "disabled": true }
+              ]
+            },
+            "description": "Tìm kiếm người thuê với nhiều bộ lọc:\n- q: Từ khóa (tên, số điện thoại, số CCCD)\n- trang_thai_ho_so: DANG_O | DA_ROI_DI\n- nghe_nghiep: Lọc theo nghề nghiệp"
+          }
+        },
+        {
+          "name": "Tìm phòng theo loại (Studio)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_nguoi_thue}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/search/rooms?loai_phong=studio",
+              "host": ["{{base_url}}"],
+              "path": ["api", "search", "rooms"],
+              "query": [{ "key": "loai_phong", "value": "studio" }]
+            },
+            "description": "Ví dụ: tìm phòng studio"
+          }
+        },
+        {
+          "name": "Tìm người thuê theo tên",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_chu_tro}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/search/tenants?q=Tran",
+              "host": ["{{base_url}}"],
+              "path": ["api", "search", "tenants"],
+              "query": [{ "key": "q", "value": "Tran", "description": "Tìm theo tên, SĐT, hoặc CCCD" }]
+            },
+            "description": "Ví dụ: tìm người thuê có tên chứa 'Tran'"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏥 Health Check",
+      "item": [
+        {
+          "name": "Server đang chạy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Server hoạt động', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "    console.log('✅ API Version:', json.version);",
+                  "    console.log('📋 Endpoints:', JSON.stringify(json.endpoints, null, 2));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            },
+            "description": "Kiểm tra server có đang chạy không và xem danh sách tất cả endpoints"
+          }
+        }
+      ]
+    }
+  ]
+}
